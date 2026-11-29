@@ -2,7 +2,7 @@
   config(
     materialized = 'incremental',
     unique_key = 'record_id',
-    incremental_strategy = 'merge',
+    incremental_strategy = 'delete+insert',
     on_schema_change = 'sync_all_columns'
     )
 }} 
