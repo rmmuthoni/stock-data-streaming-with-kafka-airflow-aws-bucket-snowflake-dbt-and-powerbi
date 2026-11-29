@@ -1,4 +1,3 @@
-import dotenv 
 import os 
 from typing import Any
 from pathlib import Path
@@ -6,15 +5,18 @@ from datetime import datetime
 import time
 import json
 import finnhub
-import settings
+import sys 
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+import common_settings as settings
 
 # Set up Finnhub Client
 finnhub_client = finnhub.Client(api_key=settings.API_KEY)
 
-
 # Setup S3 Client 
 s3_client = settings.AWS_S3_COMMON_CLIENT
-bucket_name = os.getenv("S3_FINANCIALS_BUCKET_NAME")
+bucket_name = settings.S3_FINANCIALS_BUCKET_NAME
 
 
 # Fetch Company financials from finhup API
@@ -58,4 +60,49 @@ def save_financials_to_s3() -> None:
         time.sleep(1)
 
 
-save_financials_to_s3()
+def download_financials_from_s3() -> list | None:
+    """Downloads JSON Data from S3 Buckets"""
+    COMPANY_FINANCIALS = []
+
+    try:
+        # Get the objects
+        objects = s3_client.list_objects_v2(Prefix="new/", Bucket=bucket_name).get("Contents", {})
+
+        # For each object, get the JSON data / Company financials and Append in the List
+        # Once extracted, archive the record
+        for object in objects:
+            object_key = object.get("Key")
+            response = s3_client.get_object(Bucket=bucket_name, Key=object_key)
+            company_data = response.get("Body").read()
+
+            COMPANY_FINANCIALS.append(company_data)
+
+            archive_key = f"archive/{Path(object_key).name}"
+            original_key = f"new/{Path(object_key).name}" 
+
+            # Move to archive folder 
+            s3_client.copy_object(
+                Bucket=bucket_name,
+                CopySource={
+                    "Bucket": bucket_name,
+                    "Key": original_key
+                },
+                Key=archive_key
+            )
+            print(f"Oject {original_key} has been archived at {archive_key}")
+
+            # The Delete Original 
+            s3_client.delete_object(Bucket=bucket_name, Key=original_key)
+            print(f"Object {original_key} has been deleted")
+
+    except Exception as e:
+        print(f"Error while reading from Bucket {e}")
+    
+    return COMPANY_FINANCIALS
+
+
+
+def upload_financials_json_to_snowflake(company_financials: list[dict[str, Any]] | None = None) -> None:
+    """Uploads company financials to snowflake staging table"""
+    if company_financials:
+        

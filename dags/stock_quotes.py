@@ -14,6 +14,7 @@ if str(AIRFLOW_HOME) not in sys.path:
 
 from scripts.download_s3_json_data import download_json_from_s3
 from scripts.upload_s3_json_data_to_snowflake import upload_s3_json_data_to_snowflake 
+from scripts.fetch_company_financials import save_financials_to_s3
 
 # DAG configuration
 default_args = {
