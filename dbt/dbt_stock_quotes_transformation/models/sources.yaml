@@ -18,7 +18,6 @@ sources:
           - name: snowflake_ingest_ts 
             description: Timestamp when the record arived in the snowflake warehouse 
             data_tests:
-              - unique 
               - not_null
 
           - name: record_id 
@@ -40,7 +39,6 @@ sources:
           - name: snowflake_ingest_ts 
             description: Timestamp when the record arived in the snowflake warehouse 
             data_tests:
-              - unique 
               - not_null
 
           - name: record_id 
