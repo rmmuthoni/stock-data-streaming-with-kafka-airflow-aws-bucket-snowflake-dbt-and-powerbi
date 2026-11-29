@@ -1,0 +1,53 @@
+version: 2
+
+models:
+  - name: silver_company_profiles
+    description: "Company profile data extracted from JSON. Contains company data like name, IPO dates, market cap, etc."
+    columns:
+      - name: record_id
+        description: "Primary Key, uniquely identifies each profile record."
+        data_tests:
+          - unique
+          - not_null
+
+      - name: company_name
+        description: "Official registered name of the company (e.g., Apple Inc, Cisco Systems Inc)."
+        data_tests:
+          - not_null
+
+      - name: country
+        description: "Two-letter ISO country code of the company's headquarters (e.g., US)."
+
+      - name: currency
+        description: "Currency used in the company's financial filings and price quotes (e.g., USD)."
+
+      - name: exchange_market
+        description: "Primary stock exchange where the security is listed (e.g., NASDAQ NMS - GLOBAL MARKET)."
+
+      - name: industry
+        description: "Finnhub's standardized sector or industry classification (e.g., Communications, Media)."
+
+      - name: floating_share
+        description: "Total number of shares available for public trading on the open market, reported in millions."
+
+      - name: ipo_date
+        description: "Initial Public Offering date in YYYY-MM-DD format."
+
+      - name: market_capitalization
+        description: "Total market value of the company's equity, reported in millions in the listing currency."
+
+      - name: symbol
+        description: "Stock ticker symbol (e.g., CSCO, GOOGL)."
+        data_tests:
+          - not_null
+
+      - name: share_outstanding
+        description: "Total shares of common stock currently held by all shareholders, reported in millions."
+
+      - name: snowflake_ingest_ts
+        description: "UTC timestamp when the raw record was ingested into Snowflake."
+        data_tests:
+          - not_null
+
+      - name: source_file
+        description: "Name of the source JSON file in the Snowflake stage from which the record was loaded."
