@@ -17,9 +17,6 @@ WITH bronze_company_profiles AS (
     {% if is_incremental() %}
     WHERE record_id > (SELECT MAX(record_id) FROM {{ this }})
     {% endif %}
-
-    {# REMOVE DUPLICATES #}
-    QUALIFY ROW_NUMBER() OVER(PARTITION BY file_name ORDER BY record_id) = 1
 ),
 
 {# EXTRACT COMPANY PROFILES FROM THE JSON #}
@@ -39,6 +36,9 @@ extracted_profile_data AS (
         snowflake_ingest_ts,
         file_name AS source_file
     FROM bronze_company_profiles
+
+    {# REMOVE DUPLICATES #}
+    QUALIFY ROW_NUMBER() OVER(PARTITION BY symbol ORDER BY record_id DESC) = 1
 )
 
 SELECT * FROM extracted_profile_data

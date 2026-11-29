@@ -27,6 +27,8 @@ extracted_financials AS (
         snowflake_ingest_ts,
         file_name
     FROM bronze_company_financials
+    
+    QUALIFY ROW_NUMBER() OVER(PARTITION BY symbol ORDER BY record_id DESC) = 1
 )
 
 SELECT * FROM extracted_financials
