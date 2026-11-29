@@ -51,3 +51,41 @@ models:
 
       - name: source_file
         description: "Name of the source JSON file in the Snowflake stage from which the record was loaded."
+
+
+  - name: silver_company_financials
+    description: "Cleaned and extracted fundamental financial ratios and 52-week price metrics from the Finnhub company financials endpoint."
+    columns:
+      - name: record_id
+        description: "Primary key that uniquely identifies each financial metric record."
+        data_tests:
+          - unique
+          - not_null
+
+      - name: symbol
+        description: "Stock ticker symbol (e.g., AMZN, AAPL)."
+        data_tests:
+          - not_null
+
+      - name: m_52_week_high
+        description: "Highest trading price of the stock over the trailing 52 weeks."
+
+      - name: m_52_week_low
+        description: "Lowest trading price of the stock over the trailing 52 weeks."
+
+      - name: eps_annual
+        description: "Diluted Earnings Per Share (EPS) for the most recent completed fiscal year."
+
+      - name: pe_ratio
+        description: "Trailing twelve-month Price-to-Earnings (P/E) ratio (peTTM), calculated as current share price divided by TTM EPS."
+
+      - name: eps_ttm
+        description: "Diluted Earnings Per Share (EPS) over the trailing twelve months."
+
+      - name: snowflake_ingest_ts
+        description: "UTC timestamp when the raw record was ingested into Snowflake."
+        data_tests:
+          - not_null
+
+      - name: file_name
+        description: "Name of the source JSON file in the Snowflake stage from which the record was loaded."
