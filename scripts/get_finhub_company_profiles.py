@@ -8,6 +8,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import common_settings as settings
 from datetime import datetime
 import time 
+from airflow.sdk import task 
+from typing import Any
 
 
 # Setup S3 Client 
@@ -57,3 +59,48 @@ def save_company_profile_to_s3() -> None:
                 print(f"Error Uploading {symbol} profile to S3: Error = {e}")
 
         time.sleep(1)
+
+
+@task 
+def download_profiles_from_s3() -> list[dict[str, Any]] | None:
+    """Downloads the latest company profiles from a s3 bucket""" 
+  
+    COMPANY_PROFILES: list[dict[str, Any]] = list()
+
+    try:
+
+        # Get a list of all the objects in the bucket 
+        objects = s3_client.list_objects_v2(Prefix="new/", Bucket=bucket_name).get("Contents", {}) 
+
+        # For each object get the JSON profiles for each company 
+        # Once exracted, archieve and delete the file 
+        for object in objects:
+            object_key = object.get("Key") 
+            response = s3_client.get_object(Bucket=bucket_name, Key=object_key) 
+            company_profile = response.get("Body").read() 
+
+            company_profile = json.loads(company_profile.decode("utf-8")) 
+
+            COMPANY_PROFILES.append(company_profile)
+            print(f"Profile downloaded. Data = {company_profile}") 
+
+            # Archieve the Record
+            archive_key = f"archive/{Path(object_key).name}" 
+            original_key = f"new/{Path(object_key).name}" 
+            s3_client.copy_object(
+                Bucket=bucket_name,
+                CopySource={
+                    "Bucket": bucket_name, 
+                    "Key": original_key
+                },
+                Key=archive_key
+            )
+            print(f"Object {original_key} has been archieved at {archive_key}") 
+
+            # s3_client.delete_object(Bucket=bucket_name, Key=original_key) 
+            print(f"Object {original_key} has been deleted")
+
+        return COMPANY_PROFILES
+        
+    except Exception as e:
+        print(f"Error while accessing S3 bucket - {bucket_name}. Error Code = {e}")
