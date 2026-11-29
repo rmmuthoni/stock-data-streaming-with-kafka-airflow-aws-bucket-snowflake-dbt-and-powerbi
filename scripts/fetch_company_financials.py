@@ -6,6 +6,7 @@ import time
 import json
 import finnhub
 import sys 
+from airflow.sdk import task 
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
@@ -35,6 +36,7 @@ def fetch_company_financials(symbol: str) -> dict[str, Any] | None:
             return None
 
 
+@task 
 def save_financials_to_s3() -> None:
     """Save the fetched financials to a JSON file."""
     for symbol in settings.SYMBOLS:
@@ -43,6 +45,7 @@ def save_financials_to_s3() -> None:
         if company_financials:
             timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
             company_financials["timestamp"] = timestamp
+            company_financials["symbol"] = symbol
 
             s3_file_key = f"new/{symbol}-financials-{timestamp}.json"
 
@@ -60,6 +63,7 @@ def save_financials_to_s3() -> None:
         time.sleep(1)
 
 
+@task
 def download_financials_from_s3() -> list | None:
     """Downloads JSON Data from S3 Buckets"""
     COMPANY_FINANCIALS = []
@@ -74,6 +78,8 @@ def download_financials_from_s3() -> list | None:
             object_key = object.get("Key")
             response = s3_client.get_object(Bucket=bucket_name, Key=object_key)
             company_data = response.get("Body").read()
+
+            company_data = json.loads(company_data.decode("utf-8"))
 
             COMPANY_FINANCIALS.append(company_data)
 
@@ -99,10 +105,3 @@ def download_financials_from_s3() -> list | None:
         print(f"Error while reading from Bucket {e}")
     
     return COMPANY_FINANCIALS
-
-
-
-def upload_financials_json_to_snowflake(company_financials: list[dict[str, Any]] | None = None) -> None:
-    """Uploads company financials to snowflake staging table"""
-    if company_financials:
-        

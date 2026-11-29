@@ -57,5 +57,3 @@ def save_company_profile_to_s3() -> None:
                 print(f"Error Uploading {symbol} profile to S3: Error = {e}")
 
         time.sleep(1)
-
-save_company_profile_to_s3()
