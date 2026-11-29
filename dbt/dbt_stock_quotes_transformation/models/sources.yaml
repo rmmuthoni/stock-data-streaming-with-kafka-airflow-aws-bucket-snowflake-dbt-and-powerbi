@@ -4,4 +4,23 @@ sources:
     schema: staging 
     tables:
       - name: raw_stock_market_data
-        description: holds the raw stock quotes (in JSON) as streamed in the warehouse
+        description: holds the raw stock quotes (in JSON) as streamed in the  
+
+      - name: raw_company_profiles 
+        description: Holds the company information / profiles such as names, market cap, ipo date, etc 
+        columns:
+          - name: src 
+            description: The source data, JSON that holds the company profile data 
+
+          - name: file_name 
+            description: Name of the file holding the company file data
+
+      - name: raw_company_financials 
+        description: Holds the company financial information related to stock market, e.g., 52WeekHigh, 52WeekLow, PE ratio etc 
+        columns:
+          - name: src 
+            description: This is the source JSON that holds the company financials as extracted from the API endpoint 
+          
+          - name: file_name 
+            description: The name of the file where the data lives
+
