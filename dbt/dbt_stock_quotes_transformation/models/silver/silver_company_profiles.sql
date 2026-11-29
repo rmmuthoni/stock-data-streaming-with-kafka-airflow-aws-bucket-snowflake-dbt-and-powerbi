@@ -15,7 +15,7 @@ WITH bronze_company_profiles AS (
         record_id
     FROM {{ ref('bronze_company_profiles') }}
     {% if is_incremental() %}
-    WHERE record > (SELECT MAX(record_id) FROM {{ this }})
+    WHERE record_id > (SELECT MAX(record_id) FROM {{ this }})
     {% endif %}
 
     {# REMOVE DUPLICATES #}
