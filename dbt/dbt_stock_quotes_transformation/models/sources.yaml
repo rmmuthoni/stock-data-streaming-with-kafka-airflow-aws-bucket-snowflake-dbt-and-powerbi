@@ -15,6 +15,19 @@ sources:
           - name: file_name 
             description: Name of the file holding the company file data
 
+          - name: snowflake_ingest_ts 
+            description: Timestamp when the record arived in the snowflake warehouse 
+            data_tests:
+              - unique 
+              - not_null
+
+          - name: record_id 
+            description: Primary Key for the record 
+            data_tests:
+              - unique 
+              - not_null
+
+
       - name: raw_company_financials 
         description: Holds the company financial information related to stock market, e.g., 52WeekHigh, 52WeekLow, PE ratio etc 
         columns:
@@ -23,4 +36,16 @@ sources:
           
           - name: file_name 
             description: The name of the file where the data lives
+
+          - name: snowflake_ingest_ts 
+            description: Timestamp when the record arived in the snowflake warehouse 
+            data_tests:
+              - unique 
+              - not_null
+
+          - name: record_id 
+            description: Primary Key for the record 
+            data_tests:
+              - unique 
+              - not_null
 
