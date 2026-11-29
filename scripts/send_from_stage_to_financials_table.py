@@ -4,10 +4,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from airflow.sdk import task, get_current_context
 from airflow.providers.common.sql.operators.sql import SQLExecuteQueryOperator
+from typing import Any
 
 
 @task 
-def send_from_stage_to_financials_table() -> None:
+def send_from_stage_to_financials_table() -> Any:
     # Get task context 
     context = get_current_context() 
 

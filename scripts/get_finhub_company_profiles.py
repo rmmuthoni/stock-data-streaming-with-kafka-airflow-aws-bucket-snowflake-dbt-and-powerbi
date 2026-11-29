@@ -35,6 +35,7 @@ def fetch_company_profile(symbol: str) -> dict[str, Any] | None:
             print(f"No data found for symbol: {symbol}")
             return None
 
+@task
 def save_company_profile_to_s3() -> None: 
     """Saves the company profiles to an S3 Bucket"""
     for symbol in settings.SYMBOLS:
@@ -97,10 +98,10 @@ def download_profiles_from_s3() -> list[dict[str, Any]] | None:
             )
             print(f"Object {original_key} has been archieved at {archive_key}") 
 
-            # s3_client.delete_object(Bucket=bucket_name, Key=original_key) 
+            s3_client.delete_object(Bucket=bucket_name, Key=original_key) 
             print(f"Object {original_key} has been deleted")
-
-        return COMPANY_PROFILES
         
     except Exception as e:
         print(f"Error while accessing S3 bucket - {bucket_name}. Error Code = {e}")
+
+    return COMPANY_PROFILES

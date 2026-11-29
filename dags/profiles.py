@@ -8,7 +8,9 @@ AIRFLOW_HOME = Path("/opt/airflow")
 if str(AIRFLOW_HOME) not in sys.path:
     sys.path.insert(0, str(AIRFLOW_HOME))
 
-from scripts.get_finhub_company_profiles import save_company_profile_to_s3, download_profiles_from_s3
+from scripts.get_finhub_company_profiles import save_company_profile_to_s3, download_profiles_from_s3 
+from scripts.upload_profiles_to_snowflake_stage import upload_profiles_to_snowflake_stage 
+from scripts.send_from_stage_to_profiles_table import send_from_stage_to_profiles_table
 
 
 @dag(
@@ -25,11 +27,16 @@ def company_profiles_pipeline():
 
     # Download and Process profiles form S3 bucket 
     downloaded_profiles = download_profiles_from_s3()
+    upload_profiles = upload_profiles_to_snowflake_stage(downloaded_profiles)
+
+    # Send profiles from staging to table 
+    send_to_profiles_table = send_from_stage_to_profiles_table()
 
 
 
 
     # GRAPH 
     profiles_to_s3 >> downloaded_profiles
+    upload_profiles >> send_to_profiles_table
 
 company_profiles_pipeline()
